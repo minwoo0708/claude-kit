@@ -15,6 +15,7 @@
 
 const { execFileSync } = require('child_process');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const MAX_OPEN_PRS = 2;
@@ -91,9 +92,11 @@ function main() {
   finish();
 }
 
-// Convert Git-Bash style paths (/c/Users/x) to Windows style (C:/Users/x) and strip quotes.
+// Convert Git-Bash style paths (/c/Users/x) to Windows style (C:/Users/x), strip quotes and
+// expand the home directory (`~`, `$HOME`, `${HOME}`), which the shell has not done yet here.
 function normPath(p, base) {
   let s = String(p).replace(/^["']|["']$/g, '');
+  s = s.replace(/^(~|\$HOME|\$\{HOME\})(?=[\\/]|$)/, () => os.homedir());
   const m = s.match(/^\/([a-zA-Z])\/(.*)$/);
   if (m) s = `${m[1]}:/${m[2]}`;
   return path.resolve(base || process.cwd(), s);
